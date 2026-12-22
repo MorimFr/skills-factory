@@ -2,11 +2,13 @@ import { FolderIcon, MoreHorizontalIcon, SearchIcon, SendIcon, SettingsIcon } fr
 import { useState } from "react"
 
 import { usePlan } from "@/lib/store"
+import { useSync } from "@/lib/sync"
 import { useUI, useWholePlan } from "@/lib/ui"
 import { CommandMenu } from "@/components/command-menu"
 import { MemberEditor } from "@/components/editors/member-editor"
 import { RoutineEditor } from "@/components/editors/routine-editor"
 import { SkillEditor } from "@/components/editors/skill-editor"
+import { Conflict, SyncNotice } from "@/components/server"
 import { Folders, Mark, MobileNav, Sidebar } from "@/components/sidebar"
 import { Settings } from "@/components/settings"
 import { Takeaway } from "@/components/takeaway"
@@ -52,6 +54,11 @@ function MobileTop() {
 }
 
 export function App() {
+  const phase = useSync((s) => s.phase)
+  return phase === "abrindo" ? null : <Planner />
+}
+
+function Planner() {
   const section = useUI((s) => s.section)
   const editor = useUI((s) => s.editor)
   const takeaway = useUI((s) => s.takeaway)
@@ -64,6 +71,7 @@ export function App() {
       <Sidebar />
       <MobileTop />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto thin-scroll">
+        <SyncNotice />
         {blank ? <Welcome /> : section === "rotinas" ? <RoutinesPage /> : section === "assistentes" ? <AssistantsPage /> : section === "agentes" ? <AgentsPage /> : <SkillsPage />}
       </main>
       <MobileNav />
@@ -73,6 +81,7 @@ export function App() {
       {takeaway && <Takeaway initial={takeaway.filter} />}
       {settings && <Settings />}
       <CommandMenu />
+      <Conflict />
       <Toaster position="top-center" offset={{ top: 12 }} mobileOffset={{ top: 8 }} />
     </div>
   )

@@ -1,0 +1,15 @@
+# Skills Factory na sua máquina ou no seu servidor. Passo a passo no README.
+services:
+  skills-factory:
+    image: ghcr.io/morimfr/skills-factory:latest
+    restart: unless-stopped
+    environment:
+      # Nome do endereço, se não for localhost nem um IP (plano.exemplo.com).
+      HOSTS: ""
+    ports:
+      # Só esta máquina acessa. O app não tem login: não abra para a internet.
+      - 127.0.0.1:8080:8080
+    volumes:
+      # O plano fica aqui, fora do container.
+      - ./dados:/dados
+    security_opt: [no-new-privileges:true]

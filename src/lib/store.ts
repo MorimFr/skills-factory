@@ -26,7 +26,7 @@ export const storageWorks =
     return true
   }) ?? false
 
-const safeStorage: StateStorage = {
+export const safeStorage: StateStorage = {
   getItem: (k) => attempt(() => localStorage.getItem(k)) ?? memory.get(k) ?? null,
   setItem: (k, v) => {
     memory.set(k, v)
@@ -157,8 +157,19 @@ export const usePlan = create<PlanStore>()(
   )
 )
 
+/** Aplica uma mudança que veio de outra aba ou do servidor, e não da pessoa nesta tela. */
+export function outside(change: () => void) {
+  outside.active = true
+  try {
+    change()
+  } finally {
+    outside.active = false
+  }
+}
+outside.active = false
+
 // Duas abas abertas mostram sempre o mesmo plano.
-if (typeof window !== "undefined") addEventListener("storage", (e) => e.key === STORAGE_KEY && void usePlan.persist.rehydrate())
+if (typeof window !== "undefined") addEventListener("storage", (e) => e.key === STORAGE_KEY && outside(() => void usePlan.persist.rehydrate()))
 
 export type Scope = "all" | "none" | (string & {})
 

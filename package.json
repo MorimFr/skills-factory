@@ -1,14 +1,16 @@
 {
   "name": "skills-factory",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Planejador de assistentes, agentes, skills e rotinas",
   "scripts": {
     "dev": "vite",
     "build": "tsc -p . && vite build",
     "build:single": "vite build --mode single",
+    "build:server": "tsc -p . && vite build --mode server",
+    "start": "node server/main.ts",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "oxlint src"
+    "lint": "oxlint src server"
   },
   "repository": {
     "type": "git",
