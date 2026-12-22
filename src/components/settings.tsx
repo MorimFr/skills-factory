@@ -6,6 +6,7 @@ import { fromBackup, toBackup } from "@/lib/backup"
 import { examplePlan } from "@/lib/example"
 import { isTime } from "@/lib/schedule"
 import { storageWorks, usePlan } from "@/lib/store"
+import { hosted } from "@/lib/sync"
 import { count } from "@/lib/transfer"
 import { emptyPlan, type Plan } from "@/lib/types"
 import { resetView, useUI, useWholePlan, withUndo } from "@/lib/ui"
@@ -83,7 +84,7 @@ export function Settings() {
           <div>
             <h3 className="font-medium">Cópia de segurança</h3>
             <p className="mt-0.5 text-[13px] leading-5 text-muted-foreground">
-              {storageWorks ? "O plano fica guardado só neste navegador. Leve uma cópia para outro computador ou para não perder nada" : "Este navegador não está guardando os dados. Copie o plano antes de fechar a página"}
+              {hosted ? "O plano fica guardado no seu servidor e abre em todos os seus aparelhos. Baixe uma cópia para levar a outra instalação" : storageWorks ? "O plano fica guardado só neste navegador. Leve uma cópia para outro computador ou para não perder nada" : "Este navegador não está guardando os dados. Copie o plano antes de fechar a página"}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

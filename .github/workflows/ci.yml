@@ -22,3 +22,17 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  imagem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build -t ghcr.io/morimfr/skills-factory:latest .
+      # Sobe como no README e confere que o plano sobrevive à troca do container.
+      - run: |
+          docker compose up -d --wait
+          curl -fsS -X PUT -H 'Content-Type: application/json' -d '{"base":null,"next":"teste-da-ci","plan":{"folders":[]}}' http://localhost:8080/api/plan
+          docker compose up -d --force-recreate --wait
+          curl -fsS http://localhost:8080/api/plan | grep teste-da-ci
+          test -s dados/plano.json

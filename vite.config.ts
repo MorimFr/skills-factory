@@ -10,5 +10,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), ...(mode === "single" ? [viteSingleFile()] : [])],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   build: { outDir: mode === "single" ? "dist-single" : "dist", chunkSizeWarningLimit: 900 },
-  test: { include: ["src/**/*.test.ts"] },
+  // `npm run dev -- --mode server` conversa com o servidor aberto por `npm start`.
+  server: { proxy: { "/api": "http://127.0.0.1:8080" } },
+  test: { include: ["src/**/*.test.ts", "server/**/*.test.ts"] },
 }))
