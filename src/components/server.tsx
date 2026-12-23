@@ -4,12 +4,12 @@ import type { Plan } from "@/lib/types"
 import { useWholePlan } from "@/lib/ui"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 
-/** Aparece só quando o que está na tela ainda não chegou ao servidor. */
+/** Aparece só quando o que está na tela ainda não chegou ao servidor. Fica embaixo para não empurrar a tela, e o quadro com ela, quando a conexão oscila. */
 export function SyncNotice() {
   const { offline, problem } = useSync()
   if (!offline && !problem) return null
   return (
-    <p role="status" className="sticky top-0 z-20 border-b bg-muted px-5 py-2.5 text-[13px] leading-5 text-muted-foreground">
+    <p role="status" className="sticky bottom-0 z-20 order-last shrink-0 border-t bg-muted px-5 py-2.5 text-[13px] leading-5 text-muted-foreground">
       <span className="text-foreground">{problem ?? "Sem conexão com o servidor"}.</span> O que você mudar fica neste aparelho até dar para enviar
     </p>
   )

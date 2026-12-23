@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 
 import { fromBackup, toBackup } from "./backup"
 import { examplePlan } from "./example"
-import { NODE_H, NODE_W, freeSpot, routeLinks, treeLayout } from "./layout"
+import { NODE_H, NODE_W, freeSpot, onBoard, routeLinks, toStored, treeLayout } from "./layout"
 import { leadOf, linkProblem } from "./links"
 import { effortsFor, keepEffort, MODELS, shortModel } from "./models"
 import { conflictsOn, describeRoutine, monthGrid, nextRun, occurrencesOn, occursOn, weekOf } from "./schedule"
@@ -112,8 +112,11 @@ describe("ligações", () => {
   it("organiza sem sobrepor cartões e acha lugar para um novo", () => {
     const { members, folders, links } = examplePlan()
     const agents = treeLayout(members, folders, links).filter((m) => m.world === "agentes")
-    const all = [...agents, { ...freeSpot(members, "conteudo"), id: "novo" }]
+    const all = [...agents, { ...freeSpot(members, "conteudo"), id: "novo" }].map((a) => ({ id: a.id, ...onBoard(a) }))
     for (const a of all) for (const b of all) if (a.id < b.id) expect(Math.abs(a.x - b.x) >= NODE_W || Math.abs(a.y - b.y) >= NODE_H).toBe(true)
+  })
+  it("guardar e mostrar uma posição não desloca o cartão", () => {
+    for (const a of examplePlan().members) expect(toStored(onBoard(a))).toEqual({ x: Math.round(a.x / 8) * 8, y: Math.round(a.y / 8) * 8 })
   })
   it("traça só as ligações visíveis", () => {
     const { members, links } = examplePlan()

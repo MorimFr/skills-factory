@@ -13,7 +13,8 @@ Planejador de assistentes, agentes, skills e rotinas. Roda de dois jeitos: num c
 - `src/lib/sync.ts`: conversa com o servidor, só no modo `server` do Vite. O `localStorage` continua sendo a cópia de trabalho, e a marca `skills-factory:servidor` diz o que falta enviar. Mudança que não veio da pessoa passa por `outside`.
 - `server`: Node puro, sem dependências, em TypeScript que o Node executa direto (só sintaxe apagável). `app.ts` atende, `main.ts` lê o ambiente. O arquivo do plano tem o formato da cópia de segurança.
 - `Dockerfile` e `compose.yaml`: a imagem serve a qualquer pessoa. Nada de uma instalação específica entra nela.
-- `src/lib/schedule.ts`: ocorrências e frases das rotinas. `transfer.ts`: fichas em texto. `layout.ts`: posições no quadro.
+- `src/lib/schedule.ts`: ocorrências e frases das rotinas. `transfer.ts`: fichas em texto. `layout.ts`: tamanho do cartão e posições no quadro. A posição guardada passa por `onBoard` ao mostrar e por `toStored` ao gravar.
+- `src/components/board.tsx`: o quadro. A vista (deslocamento e zoom) fica fora do estado do React, e cada gesto soma só o que andou desde o último movimento. `agent-card.tsx`: o cartão, refeito só quando algo nele muda.
 - `src/lib/models.ts`: modelos e níveis de esforço, conferidos na documentação oficial na data do comentário. O campo aceita texto livre, então a lista é só atalho.
 - `src/pages`: as quatro seções. `src/components/editors`: as fichas de edição. `src/components/ui`: componentes do shadcn.
 

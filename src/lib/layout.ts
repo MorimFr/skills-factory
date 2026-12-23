@@ -1,16 +1,30 @@
 import { leadOf } from "./links"
 import type { Folder, Link, LinkKind, Member } from "./types"
 
-export const NODE_W = 224
-export const NODE_H = 212
-const GAP_X = 120
-const GAP_Y = 100
+/** Tamanho do cartão no quadro, deitado como um cartão de visita. */
+export const NODE_W = 304
+export const NODE_H = 208
+
+/**
+ * As posições são guardadas numa grade de 344 por 312 para cada cartão, a do primeiro
+ * desenho, mais estreito. O quadro só estica a horizontal ao mostrar. Assim um plano antigo,
+ * ou salvo por um aparelho com a página ainda antiga, abre com a mesma arrumação.
+ */
+const COL = 344
+const ROW = 312
+const STRETCH = 1.25
 const FOLDER_GAP = 112
+
+type Point = { x: number; y: number }
+/** Da posição guardada para o quadro. */
+export const onBoard = ({ x, y }: Point): Point => ({ x: x * STRETCH, y })
+/** Do quadro para a posição guardada, já alinhada à grade fina. */
+export const toStored = ({ x, y }: Point): Point => ({ x: Math.round(x / STRETCH / 8) * 8, y: Math.round(y / 8) * 8 })
 
 /** Organiza cada pasta como uma árvore de quem responde a quem, uma pasta embaixo da outra. */
 export function treeLayout(members: Member[], folders: Folder[], links: Link[]): Member[] {
   const agents = members.filter((m) => m.world === "agentes")
-  const placed = new Map<string, { x: number; y: number }>()
+  const placed = new Map<string, Point>()
   let top = 0
   for (const folder of [...folders.filter((f) => f.world === "agentes").map((f) => f.id), null]) {
     const mine = agents.filter((a) => a.folderId === folder)
@@ -24,12 +38,12 @@ export function treeLayout(members: Member[], folders: Folder[], links: Link[]):
     let depthMax = 0
     const place = (a: Member, depth: number): number => {
       depthMax = Math.max(depthMax, depth)
-      const y = top + depth * (NODE_H + GAP_Y)
+      const y = top + depth * ROW
       placed.set(a.id, { x: cursor, y })
       const kids = mine.filter((k) => lead(k) === a.id && !placed.has(k.id))
       if (!kids.length) {
-        cursor += NODE_W + GAP_X
-        return cursor - NODE_W - GAP_X
+        cursor += COL
+        return cursor - COL
       }
       const xs = kids.map((k) => place(k, depth + 1))
       const x = (xs[0] + xs[xs.length - 1]) / 2
@@ -37,7 +51,7 @@ export function treeLayout(members: Member[], folders: Folder[], links: Link[]):
       return x
     }
     mine.filter((a) => !lead(a)).forEach((a) => place(a, 0))
-    top += (depthMax + 1) * (NODE_H + GAP_Y) - GAP_Y + FOLDER_GAP
+    top += depthMax * ROW + NODE_H + FOLDER_GAP
   }
   return members.map((m) => ({ ...m, ...placed.get(m.id) }))
 }
@@ -50,20 +64,20 @@ export function freeSpot(members: Member[], folderId: string | null) {
   const oy = near.length ? Math.min(...near.map((a) => a.y)) : agents.length ? Math.max(...agents.map((a) => a.y)) + NODE_H + FOLDER_GAP : 0
   for (let row = 0; row < 50; row++)
     for (let col = 0; col < 3; col++) {
-      const x = ox + col * (NODE_W + GAP_X)
-      const y = oy + row * (NODE_H + GAP_Y)
-      if (!agents.some((a) => Math.abs(a.x - x) < NODE_W + 8 && Math.abs(a.y - y) < NODE_H + 8)) return { x, y }
+      const x = ox + col * COL
+      const y = oy + row * ROW
+      if (!agents.some((a) => Math.abs(a.x - x) * STRETCH < NODE_W + 8 && Math.abs(a.y - y) < NODE_H + 8)) return { x, y }
     }
   return { x: ox, y: oy }
 }
 
 type Side = "top" | "bottom" | "left" | "right"
-interface Box { id: string; x: number; y: number }
-export interface Route { link: Link; d: string; mid: { x: number; y: number } }
+interface Box extends Point { id: string }
+export interface Route { link: Link; d: string; mid: Point }
 
 const NORMAL: Record<Side, [number, number]> = { top: [0, -1], bottom: [0, 1], left: [-1, 0], right: [1, 0] }
 
-/** Traça as ligações, distribuindo as pontas ao longo do lado de cada cartão para que não se cruzem à toa. */
+/** Traça as ligações entre cartões já em posição de quadro, distribuindo as pontas ao longo do lado de cada cartão para que não se cruzem à toa. */
 export function routeLinks(boxes: Box[], links: Link[], hidden: LinkKind[]): Route[] {
   const box = new Map(boxes.map((b) => [b.id, b]))
   const ends = links.flatMap((link) => {
