@@ -142,7 +142,8 @@ export function createApp({ dataDir, webDir, hosts = [] }: Options) {
   return createServer(async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff")
     res.setHeader("Referrer-Policy", "no-referrer")
-    res.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+    // Quem busca skills no GitHub é o navegador, e só nesses dois endereços. Este servidor não acessa a internet.
+    res.setHeader("Content-Security-Policy", "default-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
     const path = (req.url ?? "/").split("?")[0]
     try {
       if (!knownHost(req)) throw new HttpError(421, "Endereço desconhecido. Inclua este nome em HOSTS")

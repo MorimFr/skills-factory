@@ -7,6 +7,7 @@ import { TRIGGERS, WORLD, type Skill, type Trigger } from "@/lib/types"
 import { edit, useDirty, useWholePlan, withUndo } from "@/lib/ui"
 import { cn } from "@/lib/utils"
 import { MemberMark, Segmented, StatusField } from "@/components/bits"
+import { SourceBlock } from "@/components/source"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -66,18 +67,21 @@ export function SkillEditor({ id }: { id: string | null }) {
     <EditorShell
       dirty={dirty}
       title={existing ? existing.name : "Nova skill"}
-      description="Fica na biblioteca e serve tanto a assistentes quanto a agentes"
+      description={draft.source ? `Importada de ${draft.source.repo}` : "Fica na biblioteca e serve tanto a assistentes quanto a agentes"}
       deleteLabel="Apagar"
       onDelete={existing && (() => withUndo(`${existing.name} apagada`, () => removeSkill(existing.id), routines.length ? "As rotinas dela saíram junto" : undefined))}
       onSave={save}
     >
       <Segmented label="Parte da skill" value={tab} onChange={setTab} className="mb-6" options={[{ value: "ficha", label: "Ficha" }, { value: "texto", label: "Texto da skill" }]} />
       {tab === "texto" ? (
-        <Field className="gap-2">
-          <FieldLabel htmlFor="skill-body">SKILL.md</FieldLabel>
-          <Textarea id="skill-body" value={draft.body} spellCheck={false} placeholder={"---\nname: nome-da-skill\ndescription: O que faz e quando usar\n---\n\n# Passo a passo"} onChange={(e) => patch({ body: e.target.value })} className="min-h-[420px] font-mono text-[13px]! leading-5" />
-          <FieldDescription className="text-[13px]">Cole aqui o texto completo, se já tiver. É ele que facilita importar e exportar mais para a frente</FieldDescription>
-        </Field>
+        <FieldGroup className="gap-6">
+          {draft.source && <SourceBlock skill={draft} source={draft.source} onRenew={setDraft} />}
+          <Field className="gap-2">
+            <FieldLabel htmlFor="skill-body">SKILL.md</FieldLabel>
+            <Textarea id="skill-body" value={draft.body} spellCheck={false} placeholder={"---\nname: nome-da-skill\ndescription: O que faz e quando usar\n---\n\n# Passo a passo"} onChange={(e) => patch({ body: e.target.value })} className="min-h-[420px] font-mono text-[13px]! leading-5" />
+            {!draft.source && <FieldDescription className="text-[13px]">Cole aqui o texto completo, se já tiver. É ele que facilita exportar mais para a frente</FieldDescription>}
+          </Field>
+        </FieldGroup>
       ) : (
         <FieldGroup className="gap-6">
           <Field data-invalid={error || undefined} className="gap-2">

@@ -28,6 +28,7 @@ interface UI {
   takeaway: { filter: Filter } | null
   command: boolean
   settings: boolean
+  importing: boolean
   set: (p: Partial<Omit<UI, "set">>) => void
 }
 
@@ -46,6 +47,7 @@ export const useUI = create<UI>((set) => ({
   takeaway: null,
   command: false,
   settings: false,
+  importing: false,
   set,
 }))
 
@@ -100,12 +102,10 @@ export function withUndo(message: string, change: () => void, description?: stri
     duration: 7000,
     action: { label: "Desfazer", onClick: () => { release?.(); usePlan.getState().replace(before) } },
   })
-  const stop = usePlan.subscribe(() => {
-    toast.dismiss(id)
-    release?.()
-  })
+  const stop = usePlan.subscribe(() => release?.())
   release = () => {
     stop()
+    toast.dismiss(id)
     release = null
   }
 }

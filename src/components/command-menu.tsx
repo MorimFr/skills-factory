@@ -1,4 +1,4 @@
-import { CalendarPlusIcon, PlusIcon, SendIcon, SettingsIcon } from "lucide-react"
+import { CalendarPlusIcon, FolderInputIcon, PlusIcon, SendIcon, SettingsIcon } from "lucide-react"
 import { useEffect } from "react"
 
 import { edit, go, useUI, useWholePlan } from "@/lib/ui"
@@ -14,7 +14,7 @@ export function CommandMenu() {
       if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey)) return
       e.preventDefault()
       const s = useUI.getState()
-      if (!s.editor && !s.takeaway && !s.settings) s.set({ command: !s.command })
+      if (!s.editor && !s.takeaway && !s.settings && !s.importing) s.set({ command: !s.command })
     }
     addEventListener("keydown", on)
     return () => removeEventListener("keydown", on)
@@ -32,6 +32,7 @@ export function CommandMenu() {
           <CommandItem onSelect={run(() => edit({ type: "member", id: null, world: "assistentes" }))}><PlusIcon />Novo assistente</CommandItem>
           <CommandItem onSelect={run(() => edit({ type: "member", id: null, world: "agentes" }))}><PlusIcon />Novo agente</CommandItem>
           <CommandItem onSelect={run(() => edit({ type: "skill", id: null }))}><PlusIcon />Nova skill</CommandItem>
+          <CommandItem onSelect={run(() => useUI.setState({ importing: true }))}><FolderInputIcon />Importar skills</CommandItem>
           <CommandItem onSelect={run(() => edit({ type: "routine", id: null }))}><CalendarPlusIcon />Nova rotina</CommandItem>
         </CommandGroup>
         <CommandGroup heading="Ir para">

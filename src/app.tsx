@@ -5,6 +5,7 @@ import { usePlan } from "@/lib/store"
 import { useSync } from "@/lib/sync"
 import { useUI, useWholePlan } from "@/lib/ui"
 import { CommandMenu } from "@/components/command-menu"
+import { Importer } from "@/components/importer"
 import { MemberEditor } from "@/components/editors/member-editor"
 import { RoutineEditor } from "@/components/editors/routine-editor"
 import { SkillEditor } from "@/components/editors/skill-editor"
@@ -63,6 +64,7 @@ function Planner() {
   const editor = useUI((s) => s.editor)
   const takeaway = useUI((s) => s.takeaway)
   const settings = useUI((s) => s.settings)
+  const importing = useUI((s) => s.importing)
   const blank = usePlan((s) => !s.members.length && !s.skills.length && !s.folders.length)
   useCalendarKeys()
 
@@ -80,6 +82,7 @@ function Planner() {
       {editor?.type === "routine" && <RoutineEditor key={editor.id ?? "new"} id={editor.id} preset={editor.preset} />}
       {takeaway && <Takeaway initial={takeaway.filter} />}
       {settings && <Settings />}
+      {importing && <Importer />}
       <CommandMenu />
       <Conflict />
       <Toaster position="top-center" offset={{ top: 12 }} mobileOffset={{ top: 8 }} />

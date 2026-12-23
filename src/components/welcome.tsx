@@ -2,12 +2,13 @@ import { examplePlan } from "@/lib/example"
 import { toTime } from "@/lib/schedule"
 import { usePlan } from "@/lib/store"
 import { emptyPlan } from "@/lib/types"
-import { edit, go, useNow, withUndo } from "@/lib/ui"
+import { edit, go, useNow, useUI, withUndo } from "@/lib/ui"
 import { Dial } from "@/components/dial"
 import { Button } from "@/components/ui/button"
 
 const noop = () => {}
 const { profile } = emptyPlan()
+const quiet = "rounded-sm text-muted-foreground underline decoration-foreground/25 underline-offset-4 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
 
 export function Welcome() {
   const now = useNow()
@@ -21,10 +22,15 @@ export function Welcome() {
           <Button size="lg" onClick={() => { go("assistentes"); edit({ type: "member", id: null, world: "assistentes" }) }}>Desenhar um assistente</Button>
           <Button size="lg" variant="secondary" onClick={() => { go("agentes"); edit({ type: "member", id: null, world: "agentes" }) }}>Desenhar um agente</Button>
         </div>
-        <button type="button" onClick={() => withUndo("Exemplo aberto", () => usePlan.getState().replace(examplePlan()), "Para começar do zero, use Ajustes")}
-          className="mt-6 rounded-sm text-muted-foreground underline decoration-foreground/25 underline-offset-4 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60">
-          Abrir o plano de exemplo
-        </button>
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+          <button type="button" onClick={() => withUndo("Exemplo aberto", () => usePlan.getState().replace(examplePlan()), "Para começar do zero, use Ajustes")}
+            className={quiet}>
+            Abrir o plano de exemplo
+          </button>
+          <button type="button" onClick={() => useUI.setState({ importing: true })} className={quiet}>
+            Importar skills que já tenho
+          </button>
+        </div>
       </div>
       <div className="w-full max-w-[520px] max-lg:mx-auto">
         <Dial occurrences={[]} members={[]} profile={profile} now={minute} dayKey="welcome" active={null} onActive={noop} onOpen={noop} labelOf={() => ""}>
