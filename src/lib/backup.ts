@@ -1,6 +1,7 @@
 import { leadOf, linkProblem } from "./links"
 import { isTime } from "./schedule"
-import { EFFORTS, LINK_KINDS, TRIGGERS, emptyPlan, type Effort, type Link, type LinkKind, type Member, type Plan, type Routine, type Skill, type Status, type Trigger, type World } from "./types"
+import { MAX_FILES, REPO } from "./skill-md"
+import { EFFORTS, LINK_KINDS, TRIGGERS, emptyPlan, type Effort, type Link, type LinkKind, type Member, type Plan, type Routine, type Skill, type Source, type Status, type Trigger, type World } from "./types"
 
 export const toBackup = (plan: Plan) => JSON.stringify({ app: "skills-factory", version: 1, plan }, null, 2)
 
@@ -17,6 +18,15 @@ const ints = (v: unknown, min: number, max: number) =>
   Array.isArray(v) ? [...new Set(v.filter((n): n is number => Number.isInteger(n) && n >= min && n <= max))] : []
 const status = (v: unknown): Status => (v === "planejado" || v === "em-uso" ? v : "ideia")
 const world = (v: unknown): World => (v === "assistentes" ? "assistentes" : "agentes")
+
+/** Vazio quando não há origem, para a skill escrita à mão ficar sem o campo. */
+const source = (v: unknown): { source?: Source } => {
+  const s = (v ?? {}) as Raw
+  const kind = s.kind === "github" || s.kind === "zip" ? s.kind : null
+  if (!kind || !str(s.path) || !(kind === "github" ? REPO.test(str(s.repo)) : str(s.repo))) return {}
+  const files = Array.isArray(s.files) ? s.files.filter((f): f is string => typeof f === "string").slice(0, MAX_FILES) : []
+  return { source: { kind, repo: str(s.repo), ref: str(s.ref), path: str(s.path), commit: /^[0-9a-f]{40}$/.test(str(s.commit)) ? str(s.commit) : "", hash: str(s.hash), files } }
+}
 
 /** Monta um plano sem confiar na origem: referências quebradas são soltas e campos estranhos, ignorados. */
 export function readPlan(src: Raw): Plan {
@@ -42,6 +52,7 @@ export function readPlan(src: Raw): Plan {
   }
 
   const skills = arr(src.skills).map((s): Skill => ({
+    ...source(s.source),
     id: str(s.id), name: str(s.name, "Skill"), description: str(s.description), body: str(s.body),
     triggers: Array.isArray(s.triggers) ? [...new Set(s.triggers.filter((t): t is Trigger => has(TRIGGERS, t)))] : [],
     onRequest: str(s.onRequest), onEvent: str(s.onEvent), status: status(s.status),

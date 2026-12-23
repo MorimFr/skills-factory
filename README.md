@@ -2,7 +2,7 @@
 
 Planejador de assistentes pessoais, times de agentes, skills e rotinas. Mostra quem faz o quê, com qual modelo e a que horas, antes de você criar qualquer coisa na plataforma escolhida.
 
-Tudo aqui é representação: a ferramenta não cria agentes, não conversa com eles e não se conecta a nenhum serviço.
+Tudo aqui é representação: a ferramenta não cria agentes nem conversa com eles. Ela só acessa a internet quando você pede para buscar skills no GitHub.
 
 ![Mostrador de 24 horas com as rotinas do dia](docs/rotinas.png)
 
@@ -12,6 +12,7 @@ Tudo aqui é representação: a ferramenta não cria agentes, não conversa com 
 - **Assistentes:** organizar os assistentes pessoais em pastas com o nome que você quiser.
 - **Agentes:** montar cada time num quadro, com modelo, nível de esforço, skills e as ligações entre eles (responde a, entrega para, consulta, revisa). Também há uma visão em lista.
 - **Skills:** manter uma biblioteca única, com o texto do `SKILL.md`, o estado e o acionamento de cada skill (por horário, por pedido ou por evento).
+- **Importar skills:** colar o link de um repositório público do GitHub, ou soltar o `.zip` de um privado, e escolher na lista quais entram. O texto fica inteiro no plano mesmo que o repositório feche, e cada skill mostra de onde veio e se mudou por lá.
 - **Levar para sua IA:** copiar o plano ou a ficha de um agente em texto, para discutir com o modelo que preferir.
 
 ![Quadro de agentes com modelo, esforço e ligações](docs/agentes.png)

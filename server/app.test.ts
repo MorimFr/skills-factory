@@ -44,6 +44,11 @@ it("serve a tela e nada fora dela", async () => {
   expect((await fetch(`${url}/dados/plano.json`)).status).toBe(404)
 })
 
+it("deixa a tela falar só com o próprio servidor e com o GitHub", async () => {
+  const policy = (await fetch(url)).headers.get("content-security-policy")
+  expect(policy).toContain("default-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com;")
+})
+
 it("recusa envio que não seja JSON, como o de um formulário de outro site", async () => {
   const res = await fetch(`${url}/api/plan`, { method: "PUT", headers: { "Content-Type": "text/plain" }, body: "{}" })
   expect(res.status).toBe(415)

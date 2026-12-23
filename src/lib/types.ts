@@ -65,6 +65,24 @@ export interface Skill {
   onEvent: string
   status: Status
   memberIds: string[]
+  /** Só nas importadas. */
+  source?: Source
+}
+
+/** De onde veio o texto de uma skill importada. O texto fica inteiro no plano, mesmo que a origem suma. */
+export interface Source {
+  kind: "github" | "zip"
+  /** No GitHub, dono/repositório. No .zip, o nome da pasta principal. */
+  repo: string
+  /** Branch ou etiqueta do link. Vazio acompanha a branch principal. */
+  ref: string
+  /** Caminho do SKILL.md dentro do repositório. */
+  path: string
+  commit: string
+  /** Impressão do texto como veio, para saber se ele mudou aqui ou lá. */
+  hash: string
+  /** Os outros arquivos da pasta, que não são importados. */
+  files: string[]
 }
 
 export type Cadence =

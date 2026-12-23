@@ -1,10 +1,10 @@
-import { CalendarClockIcon, MessageCircleIcon, PlusIcon, SearchIcon, ZapIcon } from "lucide-react"
+import { CalendarClockIcon, FolderInputIcon, MessageCircleIcon, PlusIcon, SearchIcon, ZapIcon } from "lucide-react"
 import { useState } from "react"
 
 import { describeRoutine } from "@/lib/schedule"
 import { count } from "@/lib/transfer"
 import type { Plan, Skill, Trigger } from "@/lib/types"
-import { edit, useWholePlan } from "@/lib/ui"
+import { edit, useUI, useWholePlan } from "@/lib/ui"
 import { MemberMark, PageHeader, Segmented, StatusTag } from "@/components/bits"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
@@ -22,6 +22,8 @@ const lines = (s: Skill, plan: Plan) => {
   ]
 }
 
+const importSkills = () => useUI.setState({ importing: true })
+
 export function SkillsPage() {
   const plan = useWholePlan()
   const [query, setQuery] = useState("")
@@ -35,6 +37,7 @@ export function SkillsPage() {
   return (
     <>
       <PageHeader title="Skills" meta={count(plan.skills.length, "skill na biblioteca", "skills na biblioteca")}>
+        <Button variant="secondary" onClick={importSkills}><FolderInputIcon data-icon="inline-start" />Importar</Button>
         <Button onClick={() => edit({ type: "skill", id: null })}><PlusIcon data-icon="inline-start" />Nova skill</Button>
       </PageHeader>
       {!plan.skills.length ? (
@@ -43,7 +46,10 @@ export function SkillsPage() {
             <EmptyTitle>A biblioteca está vazia</EmptyTitle>
             <EmptyDescription>Registre as skills que você já usa e as que pretende criar. A mesma skill serve a assistentes e agentes</EmptyDescription>
           </EmptyHeader>
-          <EmptyContent><Button variant="secondary" onClick={() => edit({ type: "skill", id: null })}>Registrar skill</Button></EmptyContent>
+          <EmptyContent className="flex-row justify-center">
+            <Button variant="secondary" onClick={importSkills}>Importar do GitHub ou de um .zip</Button>
+            <Button variant="ghost" onClick={() => edit({ type: "skill", id: null })}>Registrar skill</Button>
+          </EmptyContent>
         </Empty>
       ) : (
         <div className="flex flex-col gap-4 px-4 py-4 md:px-6">

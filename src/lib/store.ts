@@ -38,6 +38,9 @@ export const safeStorage: StateStorage = {
   },
 }
 
+/** Falso quando o plano passou do espaço do navegador e a última gravação não entrou. */
+export const planStored = () => !storageWorks || attempt(() => localStorage.getItem(STORAGE_KEY)) === memory.get(STORAGE_KEY)
+
 interface Actions {
   saveFolder: (f: Folder) => void
   removeFolder: (id: string) => void
@@ -49,6 +52,8 @@ interface Actions {
   saveLink: (l: Link) => void
   removeLink: (id: string) => void
   saveSkill: (s: Skill) => void
+  /** Põe na biblioteca as novas e troca as que já estavam lá. */
+  importSkills: (list: Skill[]) => void
   assign: (skillId: string, memberId: string) => void
   removeSkill: (id: string) => void
   saveRoutine: (r: Routine) => void
@@ -126,6 +131,7 @@ export const usePlan = create<PlanStore>()(
           const routines = flipped ? s.routines.map((r) => (r.skillId === k.id ? { ...r, paused: !on } : r)) : s.routines
           return { skills, routines: releaseRoutines(routines, skills) }
         }),
+      importSkills: (list) => set((s) => ({ skills: list.reduce(upsert, s.skills) })),
       assign: (skillId, memberId) =>
         set((s) => ({
           skills: s.skills.map((k) => (k.id === skillId && !k.memberIds.includes(memberId) ? { ...k, memberIds: [...k.memberIds, memberId] } : k)),

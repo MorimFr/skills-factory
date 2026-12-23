@@ -10,6 +10,7 @@ Planejador de assistentes, agentes, skills e rotinas. Roda de dois jeitos: num c
 
 - `src/lib/types.ts`: o modelo do plano. `store.ts`: estado e regras de gravação. `ui.ts`: estado de tela, que não é guardado.
 - `src/lib/backup.ts`: `readPlan` limpa todo dado que vem de fora (arquivo, texto colado, `localStorage`, servidor). Um campo novo no plano precisa passar por ali.
+- `src/lib/skill-md.ts`: tudo sobre o `SKILL.md` importado, como achar, ler o cabeçalho, comparar e renovar. `github.ts` e `zip.ts` só entregam os arquivos a ele. `src/components/importer.tsx`: a tela de importar. `source.tsx`: a origem na ficha.
 - `src/lib/sync.ts`: conversa com o servidor, só no modo `server` do Vite. O `localStorage` continua sendo a cópia de trabalho, e a marca `skills-factory:servidor` diz o que falta enviar. Mudança que não veio da pessoa passa por `outside`.
 - `server`: Node puro, sem dependências, em TypeScript que o Node executa direto (só sintaxe apagável). `app.ts` atende, `main.ts` lê o ambiente. O arquivo do plano tem o formato da cópia de segurança.
 - `Dockerfile` e `compose.yaml`: a imagem serve a qualquer pessoa. Nada de uma instalação específica entra nela.
@@ -23,7 +24,9 @@ Planejador de assistentes, agentes, skills e rotinas. Roda de dois jeitos: num c
 - São dois mundos separados, cada um com suas pastas. Só a biblioteca de skills é compartilhada.
 - Modelo, esforço e ligações existem só para agentes.
 - Sem sugestões automáticas: quem decide é a pessoa, com a IA dela.
-- Importar skills do GitHub ou de `.zip` e exportar para outras plataformas ficam para depois.
+- Importar skills vale para repositórios públicos do GitHub, sem token, e para `.zip`. Só o texto do `SKILL.md` entra, inteiro, e nada se atualiza sozinho. Quem busca é o navegador: o servidor não acessa a internet, e a `Content-Security-Policy` só libera os dois endereços do GitHub.
+- Texto importado é de terceiros: aparece só como texto, nunca como HTML.
+- Exportar para outras plataformas fica para depois.
 
 ## Regras visuais
 
